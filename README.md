@@ -1,4 +1,4 @@
 # Installation 
 
 - Installez l'extension TamperMonkey https://www.tampermonkey.net/
-- Cliquez sur ce lien pour installer le script : []()
+- [Ensuite cliquez ici pour installer le script](https://github.com/AquaBx/WikAssist/releases/latest/download/wikassist.user.js)

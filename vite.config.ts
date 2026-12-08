@@ -16,6 +16,8 @@ export default defineConfig({
     monkey({
       entry: 'src/main.ts',
       userscript: {
+        downloadURL: "https://github.com/AquaBx/WikAssist/releases/latest/download/wikassist.user.js",
+        updateURL: "https://github.com/AquaBx/WikAssist/releases/latest/download/wikassist.user.js",
         icon: 'https://vitejs.dev/logo.svg',
         namespace: 'npm/vite-plugin-monkey',
         match: ['*://*.wiki-go.com/*'],
