@@ -17,7 +17,7 @@
     <button
         aria-label={State.data.hide ? "Réduire" : "Ouvrir"}
         aria-expanded={State.data.hide}
-        class="p-2 rounded-lg text-default hover:bg-gray-200 hover:text-gray-900 cursor-pointer"
+        class="p-2 rounded-xl text-default hover:bg-gray-200 hover:text-gray-900 cursor-pointer"
         onclick={State.switch_visibility}
     >
         <Icon

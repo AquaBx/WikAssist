@@ -18,7 +18,7 @@
 </script>
 
 <div class="flex flex-col gap-3 text-sm">
-    <section class="rounded border border-white/20 bg-black/20 p-3 space-y-1">
+    <section class="rounded-xl border border-white/20 bg-black/20 p-3 space-y-1">
         <p class="text-xs uppercase tracking-wide text-primary-bis font-semibold">
             Profil
         </p>
@@ -34,7 +34,7 @@
         {/if}
     </section>
 
-    <section class="rounded border border-white/20 bg-black/20 p-3 space-y-2">
+    <section class="rounded-xl border border-white/20 bg-black/20 p-3 space-y-2">
         <div class="flex items-center justify-between">
             <p class="text-xs uppercase tracking-wide text-primary-bis font-semibold">
                 Succès
@@ -57,7 +57,7 @@
         {/if}
     </section>
 
-    <section class="rounded border border-white/20 bg-black/20 p-3 flex items-center justify-between">
+    <section class="rounded-xl border border-white/20 bg-black/20 p-3 flex items-center justify-between">
         <p class="text-xs uppercase tracking-wide text-primary-bis font-semibold">
             Réseau P2P
         </p>

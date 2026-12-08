@@ -1,7 +1,6 @@
-// import { P2P } from "./p2p.svelte";
 import { P2P } from "./p2p.svelte";
-import { card_id, me, palmares } from "./requests";
-import type { Reveeled } from "./types";
+import { card_id, getMarket, me, palmares } from "./requests";
+import type { Card, AuctionElement, MarketParams, QCard, Reveeled } from "./types";
 
 export function mergeReveeled(upstream: Reveeled[], local: Reveeled[]): Reveeled[] {
     const byId = new Map<string, Reveeled>();
@@ -12,7 +11,9 @@ export function mergeReveeled(upstream: Reveeled[], local: Reveeled[]): Reveeled
 
 export class Cache {
     public headers?: {} = undefined
-    public cards: any[] = $state([])
+    public cards: Card[] = $state([])
+    public qcards: QCard[] = $state([])
+    public auctions: AuctionElement[][] = $state([])
 }
 
 export class StorageBase {
@@ -20,9 +21,9 @@ export class StorageBase {
     public username: string | undefined = $state();
     public last_update: number = $state(0)
 
+    public market: MarketParams[] = $state([])
     public card_qid: string[] = $state([])
     public card_id: string[] = $state([])
-
 
     public palmares_reveeled: Reveeled[] = $state([])
     public palmares_mesures: { [key: string]: number } = $state({})
@@ -39,6 +40,7 @@ export class StorageBase {
         this.palmares_complete = await GM.getValue("palmares_complete") ?? []
         this.palmares_mesures = await GM.getValue("palmares_mesures") ?? {}
         this.card_qid = await GM.getValue("card_qid") ?? []
+        this.market = await GM.getValue("market") ?? []
         this.card_id = await GM.getValue("card_id") ?? [
             // Scrooge
             "bd5e0546-7abb-40ae-bdc8-f1033691a2c2",
@@ -69,6 +71,7 @@ export class StorageBase {
             GM.setValue("palmares_mesures", $state.snapshot(this.palmares_mesures)),
             GM.setValue("card_qid", $state.snapshot(this.card_qid)),
             GM.setValue("card_id", $state.snapshot(this.card_id)),
+            GM.setValue("market", $state.snapshot(this.market)),
             GM.setValue("hide", this.hide),
             GM.setValue("last_update", this.last_update)
         ])
@@ -84,10 +87,18 @@ export class State {
         State.data.save()
     }
 
+    static async track_market(params: MarketParams) {
+        State.data.market.push(params)
+        State.cache.auctions.push(await getMarket(params))
+        await State.data.save()
+    }
+
+
+
     static async track(id: string) {
         if (id.startsWith("Q")) {
             State.data.card_qid.push(id)
-            // State.cache.cards.push(await card_qid(id))
+            // State.cache.qcards.push(await card_qid(id))
         }
         else {
             State.data.card_id.push(id)
@@ -130,6 +141,10 @@ async function update_cards() {
     State.cache.cards = byId;
 }
 
+async function update_market() {
+    State.cache.auctions = await Promise.all(State.data.market.map(getMarket))
+}
+
 export async function update() {
     console.info("Updating")
 
@@ -137,6 +152,7 @@ export async function update() {
         update_profile(),
         update_palmares(),
         update_cards(),
+        update_market(),
     ])
     await State.data.save()
 

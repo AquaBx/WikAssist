@@ -1,5 +1,5 @@
 import { State } from "./storage.svelte";
-import type { Reveeled } from "./types";
+import type { Card, AuctionElement, MarketParams, Reveeled } from "./types";
 
 async function common_fetch<T>(resource: string, body: {}): Promise<T> {
     let request = await fetch(`https://kazsopturigknddhqjob.supabase.co/rest/v1/rpc/${resource}`, {
@@ -15,20 +15,47 @@ async function common_fetch<T>(resource: string, body: {}): Promise<T> {
     return await request.json()
 }
 
+export async function getMarket({ sort, limit, offset, ...filters }: MarketParams): Promise<AuctionElement[]> {
+    const filter = Object.keys(filters).length > 0 ? `?f=${encodeURIComponent(JSON.stringify({ ...filters }))}` : "";
+    const url = `https://wiki-go.com/pub/1/market/${sort}/${limit}/${offset}${filter}`;
+
+    const apikey = (State.cache.headers as any)["apikey"];
+
+    const res = await fetch(url, {
+        headers: { apikey }
+    });
+
+    let resp = await res.json()
+
+    return resp.items.map(({ qid, title, auction_id }: any) => { return { qid, title, id:auction_id } as AuctionElement });
+}
+
+
 // export async function card_qid(p_qid: string) {
-//     return await common_fetch("social_card_owners", { p_qid })
+
+//     let owners = await common_fetch("social_card_owners", { p_qid })
+//     let auctions = await common_fetch("market_article_auction", { p_qid })
+
+//     return 
 // }
 
-type CardRet = { serial: number, image: string, title: string, owner: string }
 type CardResp = { serial_no: number, face: { image: { url_330: string }, title: string }, owner: { username: string } }
-export async function card_id(p_card_id: string): Promise<CardRet> {
-    let { serial_no, face, owner } = await common_fetch<CardResp>("collection_get", { p_card_id })
-
-    return {
-        serial: serial_no,
-        image: face.image.url_330,
-        title: face.title,
-        owner: owner.username
+export async function card_id(p_card_id: string): Promise<Card> {
+    try {
+        let { serial_no, face, owner } = await common_fetch<CardResp>("collection_get", { p_card_id })
+        return {
+            serial: serial_no,
+            image: face.image.url_330,
+            title: face.title,
+            owner: owner.username
+        }
+    } catch (error) {
+        return {
+            serial: 0,
+            image: "",
+            title: p_card_id,
+            owner: "Carte en vente / non trouvée"
+        }
     }
 }
 
