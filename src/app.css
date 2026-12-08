@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+    --color-primary-bis: #FECD47;
+    --color-primary: #ECA419;
+    --color-container: #502753;
+    --color-impact: #A54C0E;
+    --color-default: #FFFFFF;
+}
+
+
+#wikiassist-root :is(h1, h2, h3, h4, h5, h6) {
+    @apply text-center;
+}
+
+#wikiassist-root h1 {
+    @apply text-primary;
+}
+
+#wikiassist-root :is(h1, h2) {
+    @apply font-semibold text-xl;
+}
