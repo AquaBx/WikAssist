@@ -1,12 +1,14 @@
 <script lang="ts">
     import { State } from "../libs/storage.svelte";
-    import { MarketParams } from "../libs/types";
+    import { MarketParams, type AuctionElement } from "../libs/types";
     import Form from "../components/Form.svelte";
+    import Card from "../components/Card.svelte";
 
     async function callback(params: MarketParams) {
         // console.log(el)
         await State.track_market(params);
     }
+
 </script>
 
 <div class="flex flex-col gap-3 text-sm">
@@ -17,25 +19,13 @@
         ZodObject={MarketParams}
     ></Form>
 
-    {#each State.cache.auctions as auctions,i}
-        <section
-            class="rounded-xl border border-white/20 bg-black/20 p-3 flex flex-col gap-2"
-        >
-            <p
-                class="text-xs uppercase tracking-wide text-primary-bis font-semibold"
-            >
-                {i}
-            </p>
+    {#each State.cache.auctions as auction}
+        <Card href="https://wiki-go.com/marche/{auction.auction_id}" title="{auction.title} n°{auction.serial_no}" description="Finis le {auction.ends_at} | Prix à {auction.price}W">
             <ul>
-                {#each auctions as auction}
-                    <li>
-
-                        <a href="https://wiki-go.com/marche/{auction.id}" class="text-xs opacity-75">
-                            {auction.qid} {auction.title}
-                        </a>
-                    </li>
+                {#each auction.filters as f}
+                    <li>{f}</li>
                 {/each}
             </ul>
-        </section>
+        </Card>
     {/each}
 </div>

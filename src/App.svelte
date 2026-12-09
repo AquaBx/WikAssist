@@ -16,8 +16,7 @@
 </script>
 
 <div
-    id="wikiassist-root"
-    class="fixed z-10000 top-0 left-0 w-96 {State.data.hide ? "h-9/10" : ""} rounded-xl ring-gray-900 ring shadow-lg bg-container/60 backdrop-blur-md text-default flex flex-col"
+    class="fixed z-10000 top-0 left-0 w-96 {State.data.hide ? "h-9/10" : ""} rounded-xl border-white/20 border shadow-lg bg-container/60 backdrop-blur-md text-default flex flex-col"
     use:draggable={{ defaultPosition: { x: 20, y: 20 }, handle: handleEl }}
 >
     <Header bind:me={handleEl}></Header>
@@ -27,7 +26,7 @@
             {#snippet children(tabs)}
                 <div
                     {...tabs.triggerList}
-                    class="flex gap-2 border-b border-white/20 p-3 items-center"
+                    class="flex gap-2 border-y border-white/20  p-3 items-center"
                 >
                     {#each Object.keys(pages) as id}
                         <button

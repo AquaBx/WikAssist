@@ -8,7 +8,7 @@
 
 <div
     bind:this={me}
-    class="cursor-move flex items-center justify-between p-4 border-b border-b-gray-900 gap-4"
+    class="cursor-move flex items-center justify-between p-4 gap-4"
 >
     <h1>
         {process.env.NAME}

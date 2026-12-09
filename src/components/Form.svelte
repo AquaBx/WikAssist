@@ -3,6 +3,7 @@
     import { Select } from "melt/components";
     import { Icon } from "@steeze-ui/svelte-icon";
     import { ArrowDown, ChevronDown } from "@steeze-ui/heroicons";
+    import Card from "./Card.svelte";
 
     interface Props {
         callback: (t: any) => Promise<void>;
@@ -33,9 +34,8 @@
         } catch (err) {
             if (err instanceof z.ZodError) {
                 error = err.message;
-            }
-            else {
-                console.error(err)
+            } else {
+                console.error(err);
             }
         }
     }
@@ -44,24 +44,16 @@
     console.debug(schema);
 </script>
 
-<form
-    {onsubmit}
-    class="flex flex-col gap-4 rounded-xl border border-white/20 bg-black/20 p-3"
->
-    {#if error}
-        {error}
-    {/if}
-
-    <fieldset class="flex flex-col gap-4">
-        <legend
-            class="text-xs uppercase tracking-wide text-primary-bis font-semibold"
-        >
-            {legend}
-        </legend>
+<Card title={legend} description="">
+    <form {onsubmit} class="flex flex-col gap-4">
+        {#if error}
+            {error}
+        {/if}
 
         {#each Object.entries(schema.properties ?? {}) as [key, f]}
             {@const field = f as any}
-            {@const common_style = "bg-transparent text-base px-3 py-1 outline-none focus:ring-3 rounded-xl border border-gray-500 shadow-xs"}
+            {@const common_style =
+                "bg-transparent text-base px-3 py-1 outline-none focus:ring-3 rounded-xl border border-gray-500 shadow-xs"}
 
             {#if field.enum}
                 <!-- <Select value={field.default}>
@@ -107,47 +99,47 @@
                 <div class="flex flex-col">
                     <label>{key}</label>
                     <input
-                    class="{common_style}"
-                    name={key}
-                    type="text"
-                    required={(schema.required ?? []).includes(key)}
+                        class={common_style}
+                        name={key}
+                        type="text"
+                        required={(schema.required ?? []).includes(key)}
                     />
                 </div>
             {:else if field.type === "number"}
                 <div class="flex flex-col">
                     <label>{key}</label>
                     <input
-                    class="{common_style}"
-                    value={field.default}
-                    name={key}
-                    type="number"
-                    required={(schema.required ?? []).includes(key)}
+                        class={common_style}
+                        value={field.default}
+                        name={key}
+                        type="number"
+                        required={(schema.required ?? []).includes(key)}
                     />
                 </div>
             {:else if field.type === "string"}
                 <div class="flex flex-col">
                     <label>{key}</label>
                     <input
-                    class="{common_style}"
-                    name={key}
-                    type="text"
-                    required={(schema.required ?? []).includes(key)}
+                        class={common_style}
+                        name={key}
+                        type="text"
+                        required={(schema.required ?? []).includes(key)}
                     />
                 </div>
             {:else if field.type === "boolean"}
                 <div class="flex flex-col">
                     <label>{key}</label>
                     <input
-                    class="{common_style}"
-                    value={field.default}
-                    name={key}
-                    type="checkbox"
-                    required={(schema.required ?? []).includes(key)}
+                        class={common_style}
+                        value={field.default}
+                        name={key}
+                        type="checkbox"
+                        required={(schema.required ?? []).includes(key)}
                     />
                 </div>
             {/if}
         {/each}
-    </fieldset>
 
-    <button type="submit">{submit}</button>
-</form>
+        <button type="submit">{submit}</button>
+    </form>
+</Card>

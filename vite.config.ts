@@ -16,6 +16,7 @@ export default defineConfig({
     monkey({
       entry: 'src/main.ts',
       userscript: {
+        grant: ["window.onurlchange"],
         downloadURL: "https://github.com/AquaBx/WikAssist/releases/latest/download/wikassist.user.js",
         updateURL: "https://github.com/AquaBx/WikAssist/releases/latest/download/wikassist.user.js",
         icon: 'https://vitejs.dev/logo.svg',

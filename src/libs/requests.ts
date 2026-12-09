@@ -1,5 +1,5 @@
 import { State } from "./storage.svelte";
-import type { Card, AuctionElement, MarketParams, Reveeled } from "./types";
+import type { Card, AuctionElement, Reveeled } from "./types";
 
 async function common_fetch<T>(resource: string, body: {}): Promise<T> {
     let request = await fetch(`https://kazsopturigknddhqjob.supabase.co/rest/v1/rpc/${resource}`, {
@@ -15,19 +15,24 @@ async function common_fetch<T>(resource: string, body: {}): Promise<T> {
     return await request.json()
 }
 
-export async function getMarket({ sort, limit, offset, ...filters }: MarketParams): Promise<AuctionElement[]> {
-    const filter = Object.keys(filters).length > 0 ? `?f=${encodeURIComponent(JSON.stringify({ ...filters }))}` : "";
-    const url = `https://wiki-go.com/pub/1/market/${sort}/${limit}/${offset}${filter}`;
-
+export async function getMarket(): Promise<AuctionElement[]> {
     const apikey = (State.cache.headers as any)["apikey"];
-
-    const res = await fetch(url, {
+    const req = await fetch(`https://wiki-go.com/pub/1/market/ending/30/0`, {
         headers: { apikey }
     });
 
-    let resp = await res.json()
+    let {total} = await req.json()
+    let offsets = Array.from({ length: Math.ceil(total / 100) }, (_, i) => i * 100)
 
-    return resp.items.map(({ qid, title, auction_id }: any) => { return { qid, title, id:auction_id } as AuctionElement });
+    let auctions = await Promise.all(offsets.map(async (offset) =>{
+        let req = await fetch(`https://wiki-go.com/pub/1/market/ending/100/${offset}`, {
+            headers: { apikey }
+        })
+        let {items} = await req.json()
+        return items.map(({ qid, title, auction_id, price,ends_at,serial_no }: any) => { return { qid, title, auction_id, price,ends_at,serial_no } as AuctionElement })
+    }))
+
+    return auctions.flat();
 }
 
 
@@ -47,14 +52,14 @@ export async function card_id(p_card_id: string): Promise<Card> {
             serial: serial_no,
             image: face.image.url_330,
             title: face.title,
-            owner: owner.username
+            owner: owner.username,
         }
     } catch (error) {
         return {
             serial: 0,
             image: "",
             title: p_card_id,
-            owner: "Carte en vente / non trouvée"
+            owner: "Carte en vente / non trouvée",
         }
     }
 }

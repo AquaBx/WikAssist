@@ -13,7 +13,7 @@ export type SuccessElement = Reveeled & {
 };
 
 export type AuctionElement = {
-     qid: string, title: string,id:string
+     qid: string, title: string,auction_id:string, price:number, ends_at: string, serial_no:number
 }
 
 export type Card = { serial: number, image: string, title: string, owner: string }
@@ -34,18 +34,10 @@ export const CardIdentifier = z.object({
     ])
 })
 
-
+export type CardIdentifier = z.infer<typeof CardIdentifier>;
 
 export const MarketParams = z.object({
-    q: z.string().optional(),
-    words: z.string().array().optional(),
-    langs: z.string().array().optional(),
-    tiers: z.enum(["fer", "bronze", "argent", "or", "platine", "diamant"]).array().optional(),
-    lots: z.boolean().optional(),
-    // max_price: z.coerce.number().optional(),
-    sort: z.enum(["ending" , "price_asc"]).default("ending"),
-    limit: z.coerce.number().default(30),
-    offset: z.coerce.number().default(0)
+    serial_no: z.coerce.number()
 });
 
 export type MarketParams = z.infer<typeof MarketParams>;

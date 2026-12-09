@@ -39,7 +39,18 @@ mount(App, {
     await headersReady;
     await State.data.init()
     await P2P.init()
+    State.cache.url = new URL(window.location.href);
 
-    await update()
-    setInterval(update, 10 * 60 * 1000)
+    let max_interval = 10 * 60 * 1000
+    let elapsed = Date.now() - State.data.last_update
+    let timeout =  elapsed > max_interval ? 0 : max_interval - elapsed
+    console.log(`Next update in ${timeout}`)
+    setTimeout(async() => {
+        await update()
+        setInterval(update, max_interval)
+    },timeout)
 })()
+
+window.addEventListener('urlchange', ({url}) => {
+    State.cache.url = new URL(url)
+});

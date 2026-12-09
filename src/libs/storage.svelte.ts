@@ -9,27 +9,40 @@ export function mergeReveeled(upstream: Reveeled[], local: Reveeled[]): Reveeled
     return Array.from(byId.values());
 }
 
+function check(el: AuctionElement, filter: MarketParams) {
+    if (filter.serial_no && filter.serial_no !== el.serial_no) return false
+
+    return true
+}
+
 export class Cache {
     public headers?: {} = undefined
-    public cards: Card[] = $state([])
-    public qcards: QCard[] = $state([])
-    public auctions: AuctionElement[][] = $state([])
+    public url?: URL = $state()
+    public auctions = $derived(State.data.auctions.map((el) => {
+        return { ...el, filters: (State.data.market.map(f => [JSON.stringify(f), check(el, f)]) as [string, boolean][]) }
+    }).filter(el => el.filters.some(([a, b]) => b)))
 }
 
 export class StorageBase {
-    public user_id: string | undefined = $state();
-    public username: string | undefined = $state();
     public last_update: number = $state(0)
 
-    public market: MarketParams[] = $state([])
-    public card_qid: string[] = $state([])
-    public card_id: string[] = $state([])
+    // user profile
+    public user_id: string | undefined = $state();
+    public username: string | undefined = $state();
 
+    // settings
+    public market: MarketParams[] = $state([])
+    public card_qid: Set<string> = $state(new Set())
+    public card_id: Set<string> = $state(new Set())
+    public hide: boolean = $state(false)
+
+    // fetched
     public palmares_reveeled: Reveeled[] = $state([])
     public palmares_mesures: { [key: string]: number } = $state({})
     public palmares_complete: string[] = $state([])
+    public cards: { [key: string]: Card } = $state({})
+    public auctions: AuctionElement[] = $state([])
 
-    public hide: boolean = $state(false)
 
     public async init() {
         this.user_id = await GM.getValue("user_id")
@@ -39,9 +52,10 @@ export class StorageBase {
         this.palmares_reveeled = await GM.getValue("palmares_reveeled") ?? []
         this.palmares_complete = await GM.getValue("palmares_complete") ?? []
         this.palmares_mesures = await GM.getValue("palmares_mesures") ?? {}
-        this.card_qid = await GM.getValue("card_qid") ?? []
-        this.market = await GM.getValue("market") ?? []
-        this.card_id = await GM.getValue("card_id") ?? [
+        this.cards = await GM.getValue("cards") ?? {}
+        this.auctions = await GM.getValue("auctions") ?? []
+        this.card_qid = new Set(await GM.getValue("card_qid") ?? [])
+        this.card_id = new Set(await GM.getValue("card_id") ?? [
             // Scrooge
             "bd5e0546-7abb-40ae-bdc8-f1033691a2c2",
             "33737899-d8fe-46a5-8d11-70790199c5f1",
@@ -55,7 +69,8 @@ export class StorageBase {
             "8ec5a5c1-4470-4a01-a6bb-5396f852fa3e",
             "ac56eaee-20b7-4cfc-9f18-4da287840454",
             "83811204-4f94-4f23-ad77-4bcc105e7e9d"
-        ]
+        ])
+        this.market = await GM.getValue("market") ?? []
     }
 
     public get profile(): { username: string | undefined, id: string | undefined } {
@@ -69,9 +84,11 @@ export class StorageBase {
             GM.setValue("palmares_reveeled", $state.snapshot(this.palmares_reveeled)),
             GM.setValue("palmares_complete", $state.snapshot(this.palmares_complete)),
             GM.setValue("palmares_mesures", $state.snapshot(this.palmares_mesures)),
-            GM.setValue("card_qid", $state.snapshot(this.card_qid)),
-            GM.setValue("card_id", $state.snapshot(this.card_id)),
+            GM.setValue("card_qid", $state.snapshot(this.card_qid).values().toArray()),
+            GM.setValue("card_id", $state.snapshot(this.card_id).values().toArray()),
             GM.setValue("market", $state.snapshot(this.market)),
+            GM.setValue("cards", $state.snapshot(this.cards)),
+            GM.setValue("auctions", $state.snapshot(this.auctions)),
             GM.setValue("hide", this.hide),
             GM.setValue("last_update", this.last_update)
         ])
@@ -89,20 +106,17 @@ export class State {
 
     static async track_market(params: MarketParams) {
         State.data.market.push(params)
-        State.cache.auctions.push(await getMarket(params))
         await State.data.save()
     }
 
-
-
     static async track(id: string) {
         if (id.startsWith("Q")) {
-            State.data.card_qid.push(id)
+            State.data.card_qid.add(id)
             // State.cache.qcards.push(await card_qid(id))
         }
         else {
-            State.data.card_id.push(id)
-            State.cache.cards.push(await card_id(id))
+            State.data.card_id.add(id)
+            State.data.cards[id] = await card_id(id)
         }
         await State.data.save()
     }
@@ -137,16 +151,19 @@ async function update_palmares() {
 
 async function update_cards() {
     // ...State.data.card_qid.map(card_qid),
-    const byId = await Promise.all(State.data.card_id.map(card_id));
-    State.cache.cards = byId;
+    const byId = await Promise.all(State.data.card_id.values().map(async (id) => [id, await card_id(id)]));
+    State.data.cards = Object.fromEntries(byId);
 }
 
 async function update_market() {
-    State.cache.auctions = await Promise.all(State.data.market.map(getMarket))
+    State.data.auctions = await getMarket()
 }
 
 export async function update() {
     console.info("Updating")
+
+    State.data.last_update = Date.now()
+    State.data.save()
 
     await Promise.allSettled([
         update_profile(),
