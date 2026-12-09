@@ -18,9 +18,24 @@ function check(el: AuctionElement, filter: MarketParams) {
 export class Cache {
     public headers?: {} = undefined
     public url?: URL = $state()
-    public auctions = $derived(State.data.auctions.map((el) => {
-        return { ...el, filters: (State.data.market.map(f => [JSON.stringify(f), check(el, f)]) as [string, boolean][]) }
-    }).filter(el => el.filters.some(([a, b]) => b)))
+    public auctions = $derived.by(() =>{
+        const result = [];
+
+        for (const el of State.data.auctions) {
+            const filters = []
+            for (const [filter_str,filter] of Object.entries(State.data.market_filter)) {
+                if (check(el, filter)) {
+                    filters.push(filter_str)
+                }
+            }
+
+            if (filters.length > 0) {
+                result.push({ ...el, filters })
+            }
+        }
+
+        return result
+    })
 }
 
 export class StorageBase {
@@ -31,7 +46,7 @@ export class StorageBase {
     public username: string | undefined = $state();
 
     // settings
-    public market: MarketParams[] = $state([])
+    public market_filter: { [key: string]: MarketParams } = $state({})
     public card_qid: Set<string> = $state(new Set())
     public card_id: Set<string> = $state(new Set())
     public hide: boolean = $state(false)
@@ -42,7 +57,6 @@ export class StorageBase {
     public palmares_complete: string[] = $state([])
     public cards: { [key: string]: Card } = $state({})
     public auctions: AuctionElement[] = $state([])
-
 
     public async init() {
         this.user_id = await GM.getValue("user_id")
@@ -70,7 +84,7 @@ export class StorageBase {
             "ac56eaee-20b7-4cfc-9f18-4da287840454",
             "83811204-4f94-4f23-ad77-4bcc105e7e9d"
         ])
-        this.market = await GM.getValue("market") ?? []
+        this.market_filter = await GM.getValue("market_filter") ?? {}
     }
 
     public get profile(): { username: string | undefined, id: string | undefined } {
@@ -86,7 +100,7 @@ export class StorageBase {
             GM.setValue("palmares_mesures", $state.snapshot(this.palmares_mesures)),
             GM.setValue("card_qid", $state.snapshot(this.card_qid).values().toArray()),
             GM.setValue("card_id", $state.snapshot(this.card_id).values().toArray()),
-            GM.setValue("market", $state.snapshot(this.market)),
+            GM.setValue("market_filter", $state.snapshot(this.market_filter)),
             GM.setValue("cards", $state.snapshot(this.cards)),
             GM.setValue("auctions", $state.snapshot(this.auctions)),
             GM.setValue("hide", this.hide),
@@ -105,7 +119,7 @@ export class State {
     }
 
     static async track_market(params: MarketParams) {
-        State.data.market.push(params)
+        State.data.market_filter[JSON.stringify(params)] = params
         await State.data.save()
     }
 
