@@ -3,18 +3,17 @@
     import { State } from "./libs/storage.svelte";
     import { draggable } from "@neodrag/svelte";
     import Header from "./components/Header.svelte";
-    import { slide } from "svelte/transition";
-    // import Home from "./pages/Home.svelte";
     import { type Component } from "svelte";
     import Success from "./pages/Success.svelte";
     import Cards from "./pages/CardFollower.svelte";
     import MarketTracker from "./pages/MarketTracker.svelte";
     import { Tabs } from "melt/components";
+    import { Toaster, toast } from 'svelte-sonner'
 
     let handleEl: HTMLElement | undefined = $state();
     let pages: { [key: string]: Component } = { Success, Cards, MarketTracker };
 </script>
-
+<Toaster richColors />
 <div
     class="fixed z-10000 top-0 left-0 w-96 {State.data.hide ? "h-9/10" : ""} rounded-xl border-white/20 border shadow-lg bg-container/60 backdrop-blur-md text-default flex flex-col"
     use:draggable={{ defaultPosition: { x: 20, y: 20 }, handle: handleEl }}

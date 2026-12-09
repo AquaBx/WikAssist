@@ -41,7 +41,7 @@
     }
 
     let schema = $derived(ZodObject.toJSONSchema());
-    console.debug(schema);
+    // console.debug(schema);
 </script>
 
 <Card title={legend} description="">

@@ -19,9 +19,8 @@
     })
 
     async function delf(id:string) {
-        delete State.data.cards[id]
+        State.data.cards.delete(id)
         State.data.card_id.delete(id)
-        await State.data.save()
     }
     
 </script>
@@ -32,7 +31,7 @@
     {:else}
         <Form {callback} ZodObject={CardIdentifier} legend="Qui possède cette carte ?" submit="Traquer la carte"></Form>
     {/if}
-    {#each Object.entries(State.data.cards) as [id,card]}
+    {#each State.data.cards.entries() as [id,card]}
         <Card href="/collection/{id}" delete={() => delf(id)} img={card.image} title="{card.title} n°{card.serial}" description="Possédé par {card.owner}">
             <div class="text-xs">
                 <p>Shiny : {card.shiny}</p>

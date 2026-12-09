@@ -20,22 +20,21 @@ export class P2P {
                 P2P.reveeled.send(combined)
             }
             State.data.palmares_reveeled = combined
-            State.data.save()
         })
 
 
         P2P.profile.onChange((profile, {peerId, self, removed}) => {
             if (profile) {
-                State.cache.users[peerId] = profile
+                State.cache.users.set(peerId,profile)
             }
         })
 
         P2P.room.onPeerJoin(({peerId}) => {
-            State.cache.users[peerId] = {username:"", id:""}
+            State.cache.users.set(peerId,{username:"", id:""})
         })
 
         P2P.room.onPeerLeave(({peerId}) => {
-            delete State.cache.users[peerId]
+            State.cache.users.delete(peerId)
         })
 
         await P2P.profile.set($state.snapshot(State.data.profile) ?? null)

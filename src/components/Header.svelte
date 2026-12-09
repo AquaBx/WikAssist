@@ -19,11 +19,11 @@
             {#snippet children(tooltip)}
                 <button class="rounded-xl border border-white/20 bg-black/20 px-2 py-1 flex gap-2 items-center" {...tooltip.trigger}>
                     <span class="{P2P.room ? "bg-green-500 ring-green-500/30" : "bg-red-500 ring-red-500/30" } inline-block size-3 rounded-full  ring-2 animate-pulse"></span>
-                    {Object.keys(State.cache.users).length}
+                    {State.cache.users.size}
                 </button>
                 <div {...tooltip.content}>
                 <div {...tooltip.arrow}></div>
-                    {#each Object.entries(State.cache.users) as [id,peer]}
+                    {#each State.cache.users.entries() as [id,peer]}
                         <p>{id} {JSON.stringify(peer)}</p>
                     {/each}
                 </div>

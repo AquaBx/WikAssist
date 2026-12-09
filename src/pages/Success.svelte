@@ -42,7 +42,7 @@
     {#each todoList.toSorted(toSorted) as item}
         <Card title={item.name} description={item.cond} class={item.complete ? "opacity-50" : ""}>
             {#if item.n && item.m && !item.complete}
-                {@const completion = State.data.palmares_mesures[item.m]}
+                {@const completion = State.data.palmares_mesures.get(item.m)}
                 <span class="flex w-full gap-4">
                     <progress
                         value={completion}

@@ -27,24 +27,30 @@ targetWindow.fetch = async function (url, init) {
     return response;
 };
 
-mount(App, {
-    target: ((): HTMLDivElement => {
-        const div = document.createElement('div');
-        document.body.appendChild(div);
-        return div;
-    })(),
-});
+
 
 (async function () {
+    console.trace("Waiting for headers")
     await headersReady;
-    await State.data.init()
-    await P2P.init()
+    console.trace("State initilisation")
+    await State.init()
     State.cache.url = new URL(window.location.href);
+    console.trace("P2P initialisation")
+    await P2P.init()
+    console.trace("Mounting app")
+
+    mount(App, {
+        target: ((): HTMLDivElement => {
+            const div = document.createElement('div');
+            document.body.appendChild(div);
+            return div;
+        })(),
+    });
 
     let max_interval = 10 * 60 * 1000
     let elapsed = Date.now() - State.data.last_update
     let timeout =  elapsed > max_interval ? 0 : max_interval - elapsed
-    console.log(`Next update in ${timeout}`)
+    console.trace(`Next update in ${timeout}`)
     setTimeout(async() => {
         await update()
         setInterval(update, max_interval)

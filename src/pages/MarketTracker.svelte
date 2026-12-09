@@ -5,13 +5,11 @@
     import Card from "../components/Card.svelte";
 
     async function callback(params: MarketParams) {
-        // console.log(el)
         await State.track_market(params);
     }
 
     async function delf(id:string) {
-        delete State.data.market_filter[id]
-        await State.data.save()
+        State.data.market_filter.delete(id)
     }
 
 </script>
@@ -24,8 +22,8 @@
         ZodObject={MarketParams}
     ></Form>
 
-    {#each Object.keys(State.data.market_filter) as id,i}
-        <Card delete={async() => {await delf(id)}} title="Filter n°{i+1}" description={id}></Card>
+    {#each State.data.market_filter.keys() as id,i}
+        <Card delete={async() => {delf(id)}} title="Filter n°{i+1}" description={id}></Card>
     {/each}
 
     {#each State.cache.auctions as auction}
