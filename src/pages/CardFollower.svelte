@@ -33,6 +33,12 @@
         <Form {callback} ZodObject={CardIdentifier} legend="Qui possède cette carte ?" submit="Traquer la carte"></Form>
     {/if}
     {#each Object.entries(State.data.cards) as [id,card]}
-        <Card href="/collection/{id}" delete={() => delf(id)} img={card.image} title="{card.title} n°{card.serial}" description="Possédé par {card.owner}"></Card>
+        <Card href="/collection/{id}" delete={() => delf(id)} img={card.image} title="{card.title} n°{card.serial}" description="Possédé par {card.owner}">
+            <div class="text-xs">
+                <p>Shiny : {card.shiny}</p>
+                <p>Tier : {card.tier}</p>
+                <p>Lang : {card.lang}</p>
+            </div>
+        </Card>
     {/each}
 </div>

@@ -44,15 +44,16 @@ export async function getMarket(): Promise<AuctionElement[]> {
 //     return 
 // }
 
-type CardResp = { serial_no: number, face: { image: { url_330: string }, title: string }, owner: { username: string } }
+type CardResp = { shiny:boolean,tier:string,lang:string, serial_no: number, face: { image: { url_330: string }, title: string }, owner: { username: string } }
 export async function card_id(p_card_id: string): Promise<Card> {
     try {
-        let { serial_no, face, owner } = await common_fetch<CardResp>("collection_get", { p_card_id })
+        let { serial_no, face, owner,shiny,tier,lang } = await common_fetch<CardResp>("collection_get", { p_card_id })
         return {
             serial: serial_no,
             image: face.image.url_330,
             title: face.title,
             owner: owner.username,
+            shiny,tier,lang
         }
     } catch (error) {
         return {
@@ -60,6 +61,7 @@ export async function card_id(p_card_id: string): Promise<Card> {
             image: "",
             title: p_card_id,
             owner: "Carte en vente / non trouvée",
+            shiny:false,tier:"",lang:""
         }
     }
 }

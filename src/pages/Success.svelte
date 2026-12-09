@@ -10,6 +10,8 @@
         };
     }));
 
+    const finished = $derived(todoList.reduce((p,el) =>  {return el.complete ? p+1 : p},0))
+
     function toSorted(el1: SuccessElement, el2: SuccessElement): number {
         if (el1.complete === el2.complete) {
             return 0;
@@ -24,8 +26,21 @@
 </script>
 
 <div class="flex flex-col gap-2 h-full">
+    <Card title="Progression" description="">
+        <span class="flex w-full gap-4">
+            <progress
+                value={finished}
+                max={todoList.length}
+                class="bg-container border rounded-xl flex-1"
+            >
+            </progress>
+            <span>
+                {finished} / {todoList.length}
+            </span>
+        </span>
+    </Card>
     {#each todoList.toSorted(toSorted) as item}
-        <Card img={undefined} title={item.name} description={item.cond} class={item.complete ? "opacity-50" : ""}>
+        <Card title={item.name} description={item.cond} class={item.complete ? "opacity-50" : ""}>
             {#if item.n && item.m && !item.complete}
                 {@const completion = State.data.palmares_mesures[item.m]}
                 <span class="flex w-full gap-4">

@@ -8,6 +8,8 @@ export type Reveeled = {
     name: string;
 }
 
+export type Profile = { username: string, id: string }
+
 export type SuccessElement = Reveeled & {
     complete: boolean;
 };
@@ -16,7 +18,7 @@ export type AuctionElement = {
      qid: string, title: string,auction_id:string, price:number, ends_at: string, serial_no:number
 }
 
-export type Card = { serial: number, image: string, title: string, owner: string }
+export type Card = { serial: number, image: string, title: string, owner: string, shiny:boolean,tier:string,lang:string }
 
 export type QCard = {
     image: string, title: string, owners: {

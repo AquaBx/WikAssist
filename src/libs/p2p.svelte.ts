@@ -1,19 +1,16 @@
 import { joinRoom, type DataPayload, type MessageAction, type Room, type UserState } from "trystero";
-import type { Reveeled } from "./types";
+import type { Profile, Reveeled } from "./types";
 import { mergeReveeled, State } from "./storage.svelte";
 
 export class P2P {
 
     static room: Room
-    static profile: UserState<{
-        username: string | undefined;
-        id: string | undefined;
-    }>
+    static profile: UserState<Profile|null>
     static reveeled: MessageAction<DataPayload>
 
     static async init() {
         P2P.room = joinRoom({ appId: 'wiki-go.com' }, 'studio-49')
-        P2P.profile = P2P.room.makeUserState('profile', State.data.profile)
+        P2P.profile = P2P.room.makeUserState('profile', State.data.profile ?? null)
         P2P.reveeled = P2P.room.makeAction('reveeled')
 
         P2P.reveeled.onMessage((upstream, { userId, peerId, roles }) => {
@@ -26,9 +23,22 @@ export class P2P {
             State.data.save()
         })
 
-        await P2P.reveeled.send($state.snapshot(State.data.palmares_reveeled))
 
-        // this.room.onPeerJoin(async (a) => {})
-        // this.room.onPeerLeave((a) => {})
+        P2P.profile.onChange((profile, {peerId, self, removed}) => {
+            if (profile) {
+                State.cache.users[peerId] = profile
+            }
+        })
+
+        P2P.room.onPeerJoin(({peerId}) => {
+            State.cache.users[peerId] = {username:"", id:""}
+        })
+
+        P2P.room.onPeerLeave(({peerId}) => {
+            delete State.cache.users[peerId]
+        })
+
+        await P2P.profile.set($state.snapshot(State.data.profile) ?? null)
+        await P2P.reveeled.send($state.snapshot(State.data.palmares_reveeled))
     }
 }

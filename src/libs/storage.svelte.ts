@@ -1,6 +1,6 @@
 import { P2P } from "./p2p.svelte";
 import { card_id, getMarket, me, palmares } from "./requests";
-import type { Card, AuctionElement, MarketParams, QCard, Reveeled } from "./types";
+import type { Card, AuctionElement, MarketParams, QCard, Reveeled, Profile } from "./types";
 
 export function mergeReveeled(upstream: Reveeled[], local: Reveeled[]): Reveeled[] {
     const byId = new Map<string, Reveeled>();
@@ -36,6 +36,7 @@ export class Cache {
 
         return result
     })
+    public users : {[key:string]:Profile} = $state({})
 }
 
 export class StorageBase {
@@ -87,8 +88,8 @@ export class StorageBase {
         this.market_filter = await GM.getValue("market_filter") ?? {}
     }
 
-    public get profile(): { username: string | undefined, id: string | undefined } {
-        return { username: this.username, id: this.user_id }
+    public get profile(): Profile|undefined {
+        return this.username && this.user_id ? { username: this.username, id: this.user_id } : undefined
     }
 
     public async save() {
@@ -140,7 +141,10 @@ async function update_profile() {
     const { id, username } = await me()
     State.data.user_id = id ?? State.data.user_id
     State.data.username = username ?? State.data.username
-    P2P.profile.set(State.data.profile)
+    let profile = State.data.profile
+    if (profile) {
+        P2P.profile.set(profile)
+    }
 }
 
 async function update_palmares() {
