@@ -9,3 +9,9 @@
 Cela est pour la synchronisation pair à pair, à voir plus tard pour la rendre optionnelle
 
 - [Ensuite cliquez ici pour installer le script](https://github.com/AquaBx/WikAssist/releases/latest/download/wikassist.user.js)
+
+# Mise à jour
+
+Pour forcer la mise à jour : 
+
+<img width="321" height="414" alt="image" src="https://github.com/user-attachments/assets/5f227074-5e98-4044-82de-c2f9ed93da14" />
